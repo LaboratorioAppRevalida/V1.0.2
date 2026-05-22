@@ -22,7 +22,7 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { useLocation } from "wouter";
-import { supabase } from "@/lib/supabase";
+import { uploadFile } from "@/lib/storageService";
 import { logError } from "@/lib/errorLogger";
 
 type EditForm = {
@@ -112,23 +112,23 @@ export default function Perfil() {
 
     setUploadingAvatar(true);
 
-    const ext = file.name.split(".").pop() ?? "jpg";
-    const path = `${user.id}/avatar.${ext}`;
-
-    const { error: uploadErr } = await supabase.storage
-      .from("avatars")
-      .upload(path, file, { upsert: true, contentType: file.type });
+    const { path, publicUrl: baseUrl, error: uploadErr } = await uploadFile({
+      file,
+      bucket: "avatars",
+      userId: user.id,
+      slug: "avatar",
+    });
 
     if (uploadErr) {
       toast.error("Falha no upload da foto. Verifique se o bucket 'avatars' está configurado.");
-      logError("avatar_upload_failure", uploadErr.message, user.id);
+      logError("avatar_upload_failure", uploadErr, user.id);
       setUploadingAvatar(false);
       e.target.value = "";
       return;
     }
 
-    const { data: urlData } = supabase.storage.from("avatars").getPublicUrl(path);
-    const publicUrl = urlData.publicUrl + `?t=${Date.now()}`;
+    void path;
+    const publicUrl = baseUrl + `?t=${Date.now()}`;
 
     const saved = await updateProfile({ avatar_url: publicUrl });
     if (saved) {

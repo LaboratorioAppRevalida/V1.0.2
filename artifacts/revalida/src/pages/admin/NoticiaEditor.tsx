@@ -40,7 +40,8 @@ import {
   type NoticiaBlock,
   type NoticiaBlockType,
 } from "@/lib/noticiasStorage";
-import { uploadNewsImage } from "@/lib/newsUploadService";
+import { uploadFile } from "@/lib/storageService";
+import { useAuth } from "@/contexts/AuthContext";
 import { NoticiaBlockView } from "@/pages/Noticias";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
@@ -321,17 +322,22 @@ function BlockCard({
   const meta = BLOCK_META[block.type];
   const Icon = meta.Icon;
   const [uploading, setUploading] = useState(false);
+  const { user } = useAuth();
 
   const handleImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
-    if (!file) return;
+    if (!file || !user) return;
     setUploading(true);
-    const { url, error } = await uploadNewsImage(file);
+    const { publicUrl, error } = await uploadFile({
+      file,
+      bucket: "news-media",
+      userId: user.id,
+    });
     setUploading(false);
     if (error) {
       toast.error(`Upload falhou: ${error}`);
-    } else if (url) {
-      onChange({ content: url });
+    } else if (publicUrl) {
+      onChange({ content: publicUrl });
       toast.success("Imagem carregada com sucesso");
     }
     e.target.value = "";

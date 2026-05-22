@@ -29,18 +29,7 @@ CREATE EXTENSION IF NOT EXISTS "pgcrypto";
 -- evitar recursão ao consultar profiles com RLS ativo.
 -- ============================================================
 
-CREATE OR REPLACE FUNCTION public.is_admin_check()
-RETURNS boolean
-LANGUAGE sql
-SECURITY DEFINER
-STABLE
-SET search_path = public
-AS $$
-  SELECT EXISTS (
-    SELECT 1 FROM public.profiles
-    WHERE id = auth.uid() AND is_admin = true
-  );
-$$;
+
 
 
 
@@ -246,9 +235,7 @@ COMMENT ON TABLE public.multiplayer_sessions IS
   'mp_{sorted_id1[0:8]}_{sorted_id2[0:8]}. updated_at é sentinela de atividade — '
   'sessões com updated_at > 30min são consideradas órfãs e marcadas como abandoned.';
 
-COMMENT ON COLUMN public.multiplayer_sessions.waiting_roles IS
-  'Status "waiting_roles" é alias legado de "roles_selection". '
-  'Mantido para compatibilidade. Novos registros usam "roles_selection".';
+
 
 COMMENT ON COLUMN public.multiplayer_sessions.timer_remaining_seconds IS
   'Não confiável — calculado no cliente a partir de timer_started_at. '
@@ -738,7 +725,18 @@ COMMENT ON FUNCTION public.update_xp_nivel_on_session() IS
   'Fórmula: xp = 25 + round((nota/10 * 100) * 0.5). '
   'Thresholds de nível espelham levelSystem.ts para consistência frontend/backend.';
 
-
+CREATE OR REPLACE FUNCTION public.is_admin_check()
+RETURNS boolean
+LANGUAGE sql
+SECURITY DEFINER
+STABLE
+SET search_path = public
+AS $$
+  SELECT EXISTS (
+    SELECT 1 FROM public.profiles
+    WHERE id = auth.uid() AND is_admin = true
+  );
+$$;
 
 -- ============================================================
 -- BLOCO 13 — HABILITAÇÃO DO RLS

@@ -7,7 +7,8 @@ import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Checklist, ImpressoItem } from "@/lib/checklistStorage";
 import { Plus, GripVertical, Trash2, ImageIcon, Upload, Loader2 } from "lucide-react";
-import { uploadResumoImage } from "@/lib/mediaUpload";
+import { uploadFile } from "@/lib/storageService";
+import { useAuth } from "@/contexts/AuthContext";
 import { toast } from "sonner";
 
 interface ImpressosBlockProps {
@@ -96,17 +97,22 @@ function ImpressoCard({
 }) {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [uploading, setUploading] = useState(false);
+  const { user } = useAuth();
 
   const handleImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
-    if (!file) return;
+    if (!file || !user) return;
     setUploading(true);
-    const { url, error } = await uploadResumoImage(file);
+    const { publicUrl, error } = await uploadFile({
+      file,
+      bucket: "resumos-media",
+      userId: user.id,
+    });
     setUploading(false);
     if (error) {
       toast.error(`Upload falhou: ${error}`);
-    } else if (url) {
-      onUpdate({ conteudo: url });
+    } else if (publicUrl) {
+      onUpdate({ conteudo: publicUrl });
       toast.success("Imagem carregada com sucesso");
     }
     e.target.value = "";

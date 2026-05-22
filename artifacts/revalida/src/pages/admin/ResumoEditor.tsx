@@ -53,7 +53,7 @@ import {
   updateResumo,
   deleteResumoById,
 } from "@/lib/resumosService";
-import { uploadResumoImage } from "@/lib/mediaUpload";
+import { uploadFile } from "@/lib/storageService";
 import { useAuth } from "@/contexts/AuthContext";
 import { toast } from "sonner";
 
@@ -438,6 +438,7 @@ function BlockEditor({
 }) {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [uploading, setUploading] = useState(false);
+  const { user } = useAuth();
 
   const TYPE_META: Record<
     ResumoBlockType,
@@ -463,14 +464,18 @@ function BlockEditor({
 
   const handleImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
-    if (!file) return;
+    if (!file || !user) return;
     setUploading(true);
-    const { url, error } = await uploadResumoImage(file);
+    const { publicUrl, error } = await uploadFile({
+      file,
+      bucket: "resumos-media",
+      userId: user.id,
+    });
     setUploading(false);
     if (error) {
       toast.error(`Upload falhou: ${error}`);
-    } else if (url) {
-      onChange(url, block.alt);
+    } else if (publicUrl) {
+      onChange(publicUrl, block.alt);
       toast.success("Imagem carregada com sucesso");
     }
     e.target.value = "";
