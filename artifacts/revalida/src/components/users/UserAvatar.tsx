@@ -1,5 +1,6 @@
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { cn } from "@/lib/utils";
+import { resolveImage } from "@/lib/storageService";
 
 export type UserStatus = "online" | "offline" | "in_session" | "busy" | "matchmaking";
 export type AvatarSize = "sm" | "md" | "lg" | "xl";
@@ -64,7 +65,7 @@ export function UserAvatar({
     <div className={cn("relative shrink-0", className)}>
       <Avatar className={cn(root, "border border-border/40")}>
         {avatarUrl && (
-          <AvatarImage src={avatarUrl} alt={name} className="object-cover" />
+          <AvatarImage src={resolveImage(avatarUrl, "avatars")} alt={name} className="object-cover" />
         )}
         <AvatarFallback
           className={cn(

@@ -2,6 +2,7 @@ import { Checklist } from "@/lib/checklistStorage";
 import { Card } from "@/components/ui/card";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { ImageIcon } from "lucide-react";
+import { resolveImage } from "@/lib/storageService";
 
 export function PreviewMedico({ checklist }: { checklist: Checklist }) {
   return (
@@ -52,7 +53,7 @@ export function PreviewMedico({ checklist }: { checklist: Checklist }) {
                   ) : item.conteudo ? (
                     <div className="rounded-xl overflow-hidden border border-border/60 bg-muted/30 flex items-center justify-center">
                       <img
-                        src={item.conteudo}
+                        src={resolveImage(item.conteudo, "resumos-media")}
                         alt={item.titulo || "Impresso"}
                         className="max-h-80 w-auto object-contain"
                         onError={(e) => {

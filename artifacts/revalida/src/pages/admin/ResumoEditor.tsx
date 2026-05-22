@@ -53,7 +53,7 @@ import {
   updateResumo,
   deleteResumoById,
 } from "@/lib/resumosService";
-import { uploadFile } from "@/lib/storageService";
+import { uploadFile, resolveImage } from "@/lib/storageService";
 import { useAuth } from "@/contexts/AuthContext";
 import { toast } from "sonner";
 
@@ -466,16 +466,12 @@ function BlockEditor({
     const file = e.target.files?.[0];
     if (!file || !user) return;
     setUploading(true);
-    const { publicUrl, error } = await uploadFile({
-      file,
-      bucket: "resumos-media",
-      userId: user.id,
-    });
+    const result = await uploadFile({ file, bucket: "resumos-media", userId: user.id });
     setUploading(false);
-    if (error) {
-      toast.error(`Upload falhou: ${error}`);
-    } else if (publicUrl) {
-      onChange(publicUrl, block.alt);
+    if (result.error) {
+      toast.error(`Upload falhou: ${result.error}`);
+    } else {
+      onChange(result.storagePath!, block.alt);
       toast.success("Imagem carregada com sucesso");
     }
     e.target.value = "";
@@ -586,7 +582,7 @@ function BlockEditor({
           {block.content ? (
             <div className="rounded-xl overflow-hidden border border-border/60 bg-muted/40 max-h-72 flex items-center justify-center">
               <img
-                src={block.content}
+                src={resolveImage(block.content, "resumos-media")}
                 alt={block.alt ?? ""}
                 className="max-h-72 w-auto object-contain"
                 onError={(e) => {

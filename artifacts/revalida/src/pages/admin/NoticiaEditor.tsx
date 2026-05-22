@@ -40,7 +40,7 @@ import {
   type NoticiaBlock,
   type NoticiaBlockType,
 } from "@/lib/noticiasStorage";
-import { uploadFile } from "@/lib/storageService";
+import { uploadFile, resolveImage } from "@/lib/storageService";
 import { useAuth } from "@/contexts/AuthContext";
 import { NoticiaBlockView } from "@/pages/Noticias";
 import { toast } from "sonner";
@@ -328,16 +328,12 @@ function BlockCard({
     const file = e.target.files?.[0];
     if (!file || !user) return;
     setUploading(true);
-    const { publicUrl, error } = await uploadFile({
-      file,
-      bucket: "news-media",
-      userId: user.id,
-    });
+    const result = await uploadFile({ file, bucket: "news-media", userId: user.id });
     setUploading(false);
-    if (error) {
-      toast.error(`Upload falhou: ${error}`);
-    } else if (publicUrl) {
-      onChange({ content: publicUrl });
+    if (result.error) {
+      toast.error(`Upload falhou: ${result.error}`);
+    } else {
+      onChange({ content: result.storagePath! });
       toast.success("Imagem carregada com sucesso");
     }
     e.target.value = "";
@@ -424,7 +420,7 @@ function BlockCard({
             {block.content ? (
               <div className="rounded-lg overflow-hidden border border-border/60 bg-muted/30 max-h-48">
                 <img
-                  src={block.content}
+                  src={resolveImage(block.content, "news-media")}
                   alt={block.legenda ?? ""}
                   className="w-full max-h-48 object-contain"
                   onError={(e) => {

@@ -17,6 +17,7 @@ import {
   type Noticia,
   type NoticiaBlock,
 } from "@/lib/noticiasStorage";
+import { resolveImage } from "@/lib/storageService";
 
 function formatDateBR(iso: string) {
   if (!iso) return "";
@@ -137,7 +138,7 @@ export default function Noticias() {
                 {cover && (
                   <div className="h-44 sm:h-52 bg-muted/30 overflow-hidden">
                     <img
-                      src={cover}
+                      src={resolveImage(cover, "news-media")}
                       alt={n.titulo}
                       className="w-full h-full object-cover"
                       onError={(e) => {
@@ -290,7 +291,7 @@ export function NoticiaBlockView({ block }: { block: NoticiaBlock }) {
     return (
       <figure className="rounded-2xl overflow-hidden border border-border/60 bg-muted/30">
         <img
-          src={block.content}
+          src={resolveImage(block.content, "news-media")}
           alt={block.legenda ?? ""}
           className="w-full max-h-[460px] object-contain bg-black/5"
           onError={(e) => {

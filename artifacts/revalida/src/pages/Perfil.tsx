@@ -22,7 +22,7 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { useLocation } from "wouter";
-import { uploadFile } from "@/lib/storageService";
+import { uploadFile, resolveImage } from "@/lib/storageService";
 import { logError } from "@/lib/errorLogger";
 
 type EditForm = {
@@ -51,6 +51,10 @@ export default function Perfil() {
 
   const isAdmin = user?.role === "admin";
   const avatarUrl = profile?.avatar_url ?? user?.avatarUrl;
+  const [avatarVersion, setAvatarVersion] = useState(0);
+  const resolvedAvatarSrc = avatarUrl
+    ? resolveImage(avatarUrl, "avatars") + (avatarVersion ? `?v=${avatarVersion}` : "")
+    : "";
 
   const handleLogout = async () => {
     await logout();
@@ -112,27 +116,20 @@ export default function Perfil() {
 
     setUploadingAvatar(true);
 
-    const { path, publicUrl: baseUrl, error: uploadErr } = await uploadFile({
-      file,
-      bucket: "avatars",
-      userId: user.id,
-      slug: "avatar",
-    });
+    const result = await uploadFile({ file, bucket: "avatars", userId: user.id, slug: "avatar" });
 
-    if (uploadErr) {
+    if (result.error) {
       toast.error("Falha no upload da foto. Verifique se o bucket 'avatars' está configurado.");
-      logError("avatar_upload_failure", uploadErr, user.id);
+      logError("avatar_upload_failure", result.error, user.id);
       setUploadingAvatar(false);
       e.target.value = "";
       return;
     }
 
-    void path;
-    const publicUrl = baseUrl + `?t=${Date.now()}`;
-
-    const saved = await updateProfile({ avatar_url: publicUrl });
+    const saved = await updateProfile({ avatar_url: result.storagePath });
     if (saved) {
       await reloadProfile();
+      setAvatarVersion(Date.now());
       toast.success("Foto de perfil atualizada!");
     } else {
       toast.error("Foto enviada, mas não foi possível salvar a URL.");
@@ -168,8 +165,8 @@ export default function Perfil() {
             {/* Avatar com botão de upload */}
             <div className="relative mb-4">
               <Avatar className="h-24 w-24 border-4 border-background shadow-lg">
-                {avatarUrl && (
-                  <AvatarImage src={avatarUrl} alt={user.name} className="object-cover" />
+                {resolvedAvatarSrc && (
+                  <AvatarImage src={resolvedAvatarSrc} alt={user.name} className="object-cover" />
                 )}
                 <AvatarFallback className="gradient-primary text-white text-3xl font-bold">
                   {formatInitials(user.name)}

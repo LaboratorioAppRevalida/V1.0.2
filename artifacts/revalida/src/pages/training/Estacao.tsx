@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { resolveImage } from "@/lib/storageService";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   Bell,
@@ -599,7 +600,7 @@ function ImpressosMedico({
           <AccordionContent className="pb-4">
             {it.tipo === "imagem" ? (
               <img
-                src={it.conteudo}
+                src={resolveImage(it.conteudo, "resumos-media")}
                 alt={it.titulo}
                 className="w-full max-h-[420px] object-contain rounded-xl border border-border/60"
               />

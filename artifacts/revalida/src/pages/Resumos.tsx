@@ -12,6 +12,7 @@ import {
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { type Resumo, parseVideoUrl } from "@/lib/resumosStorage";
+import { resolveImage } from "@/lib/storageService";
 import { listAllResumos } from "@/lib/resumosService";
 import { cn } from "@/lib/utils";
 
@@ -254,7 +255,7 @@ export default function Resumos() {
                         className="rounded-2xl overflow-hidden border border-border/60 bg-muted/30"
                       >
                         <img
-                          src={b.content}
+                          src={resolveImage(b.content, "resumos-media")}
                           alt={b.alt ?? ""}
                           className="w-full max-h-[420px] object-contain bg-black/5"
                           onError={(e) => {
@@ -272,7 +273,7 @@ export default function Resumos() {
                           <p>Imagem não disponível</p>
                           {b.content && (
                             <a
-                              href={b.content}
+                              href={resolveImage(b.content, "resumos-media") || b.content}
                               target="_blank"
                               rel="noopener noreferrer"
                               className="text-xs underline underline-offset-2 text-primary/70 hover:text-primary"

@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Checklist, ImpressoItem } from "@/lib/checklistStorage";
 import { Plus, GripVertical, Trash2, ImageIcon, Upload, Loader2 } from "lucide-react";
-import { uploadFile } from "@/lib/storageService";
+import { uploadFile, resolveImage } from "@/lib/storageService";
 import { useAuth } from "@/contexts/AuthContext";
 import { toast } from "sonner";
 
@@ -103,16 +103,12 @@ function ImpressoCard({
     const file = e.target.files?.[0];
     if (!file || !user) return;
     setUploading(true);
-    const { publicUrl, error } = await uploadFile({
-      file,
-      bucket: "resumos-media",
-      userId: user.id,
-    });
+    const result = await uploadFile({ file, bucket: "resumos-media", userId: user.id });
     setUploading(false);
-    if (error) {
-      toast.error(`Upload falhou: ${error}`);
-    } else if (publicUrl) {
-      onUpdate({ conteudo: publicUrl });
+    if (result.error) {
+      toast.error(`Upload falhou: ${result.error}`);
+    } else {
+      onUpdate({ conteudo: result.storagePath! });
       toast.success("Imagem carregada com sucesso");
     }
     e.target.value = "";
@@ -200,7 +196,7 @@ function ImpressoCard({
             {item.conteudo ? (
               <div className="rounded-xl overflow-hidden border border-border/60 bg-muted/30 max-h-64 flex items-center justify-center">
                 <img
-                  src={item.conteudo}
+                  src={resolveImage(item.conteudo, "resumos-media")}
                   alt={item.titulo || "Impresso"}
                   className="max-h-64 w-auto object-contain"
                   onError={(e) => {

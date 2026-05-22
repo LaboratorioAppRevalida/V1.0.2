@@ -1,6 +1,7 @@
 import { LogOut, Moon, Sun } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import { useTheme } from "@/contexts/ThemeContext";
+import { resolveImage } from "@/lib/storageService";
 import { formatInitials } from "@/lib/format";
 import { StreakPill } from "./StreakPill";
 import { Button } from "@/components/ui/button";
@@ -45,7 +46,7 @@ export function AppHeader() {
           
           <Avatar className="h-9 w-9 border border-border shadow-xs">
             {user?.avatarUrl && (
-              <AvatarImage src={user.avatarUrl} alt={user.displayName || user.name} className="object-cover" />
+              <AvatarImage src={resolveImage(user.avatarUrl, "avatars")} alt={user.displayName || user.name} className="object-cover" />
             )}
             <AvatarFallback className="gradient-primary text-white font-bold text-sm">
               {user ? formatInitials(user.name) : "U"}
